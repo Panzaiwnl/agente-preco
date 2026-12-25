@@ -2,6 +2,7 @@ from typing import Any
 import requests
 
 from src.config import SERPAPI_API_KEY
+from src.guardrails import filtrar_e_normalizar_ofertas
 
 SERPAPI_ENDPOINT = "https://serpapi.com/search.json"
 
@@ -11,6 +12,7 @@ def buscar_precos_google_shopping(
     max_resultados: int = 5,
     pais: str = "br",
     idioma: str = "pt",
+    aplicar_guardrail: bool = True,
 ) -> dict[str, Any]:
     """
     Busca preços reais de um produto no Google Shopping usando a SerpApi.
@@ -69,6 +71,19 @@ def buscar_precos_google_shopping(
             }
         )
 
+    if aplicar_guardrail and ofertas:
+        filtrado = filtrar_e_normalizar_ofertas(produto=produto, ofertas=ofertas)
+        return {
+            "produto_pesquisado": produto,
+            "produto_normalizado": filtrado["produto_normalizado"],
+            "total_encontrado": len(ofertas),
+            "total_validas": len(filtrado["ofertas_validas"]),
+            "total_descartadas": len(filtrado["ofertas_descartadas"]),
+            "menor_oferta": filtrado["menor_oferta"],
+            "ofertas_validas": filtrado["ofertas_validas"],
+            "ofertas_descartadas": filtrado["ofertas_descartadas"],
+        }
+
     ofertas_com_preco = [o for o in ofertas if o["preco_numerico"] is not None]
     menor_oferta = (
         min(ofertas_com_preco, key=lambda o: o["preco_numerico"])
@@ -78,7 +93,11 @@ def buscar_precos_google_shopping(
 
     return {
         "produto_pesquisado": produto,
+        "produto_normalizado": produto.strip(),
         "total_encontrado": len(ofertas),
+        "total_validas": len(ofertas),
+        "total_descartadas": 0,
         "menor_oferta": menor_oferta,
-        "ofertas": ofertas,
+        "ofertas_validas": ofertas,
+        "ofertas_descartadas": [],
     }

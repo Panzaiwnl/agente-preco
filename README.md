@@ -14,6 +14,7 @@ agentepreco/
     ├── config.py               # Carregamento de variáveis de ambiente
     ├── database.py             # Histórico de preços e alertas (SQLite)
     ├── agent.py                # Loop do agente Gemini com Function Calling
+    ├── guardrails.py           # Guardrail + Structured Outputs (Pydantic)
     └── tools/
         └── serpapi_tool.py     # Integração com SerpApi (Google Shopping)
 ```
@@ -28,6 +29,7 @@ agentepreco/
    - `definir_alerta` / `listar_alertas` / `remover_alerta`
 3. **Agent Loop explícito**: em `src/agent.py`, o loop envia a conversa ao LLM, intercepta `function_calls`, executa as funções Python localmente e devolve o resultado como `FunctionResponse` até o modelo produzir a resposta final.
 4. **Persistência / Memória**: histórico de preços salvo em `precos.db` para comparações ao longo do tempo.
+5. **Guardrails + Structured Outputs (Pydantic)**: em `src/guardrails.py`, o Gemini retorna JSON validado por Pydantic para normalizar nomes de produtos (ex: `"ps5 slim"` → `"PlayStation 5 Slim"`) e filtrar anúncios de aluguel, acessórios ou usados antes de salvar no histórico.
 
 ## Como usar
 
